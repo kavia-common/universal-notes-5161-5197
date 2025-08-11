@@ -1,12 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { createClient, Session, User } from '@supabase/supabase-js'
+import { getURL, validateSupabaseConfig } from '../utils/supabase'
 
 // Supabase client configuration
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://your-project.supabase.co'
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key'
-const siteUrl = import.meta.env.VITE_SITE_URL || 'http://localhost:3000'
 
 export const supabase = createClient(supabaseUrl, supabaseKey)
+
+// Validate configuration on module load
+const configValidation = validateSupabaseConfig()
+if (!configValidation.isValid) {
+  console.warn('Supabase Configuration Warning:', configValidation.message)
+}
 
 interface AuthContextType {
   user: User | null
@@ -71,7 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/login`
+        emailRedirectTo: `${getURL()}auth/callback`
       }
     })
     return { error }

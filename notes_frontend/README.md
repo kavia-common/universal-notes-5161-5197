@@ -38,38 +38,85 @@ A modern, responsive web-based note-taking application built with React, TypeScr
 
 ## Setup Instructions
 
-### 1. Environment Configuration
+### 1. Supabase Project Setup
 
-Copy the environment example file and configure your Supabase settings:
+First, create and configure your Supabase project:
+
+1. **Create Supabase Project**
+   - Go to [https://supabase.com/dashboard](https://supabase.com/dashboard)
+   - Click "New Project"
+   - Choose organization and fill project details
+   - Wait for project to be ready (this can take a few minutes)
+
+2. **Get Your Credentials**
+   - Go to Settings > API
+   - Copy your **Project URL** and **anon public key**
+   - Keep these safe - you'll need them in the next step
+
+### 2. Environment Configuration
+
+Configure your environment variables:
 
 ```bash
+# Copy the example environment file
 cp .env.example .env
 ```
 
-Update `.env` with your actual Supabase configuration:
+Edit `.env` and replace the placeholder values with your actual Supabase credentials:
 
 ```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
+# Replace these with your actual Supabase values
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your-actual-anon-key-here
 VITE_SITE_URL=http://localhost:3000
 ```
 
-### 2. Supabase Database Setup
+**Important**: Never commit your actual credentials to version control. The `.env` file is already in `.gitignore`.
 
-Execute the SQL commands in `/assets/supabase.md` to set up the required database schema:
+### 3. Database Setup
 
-1. Create the `notes` table
-2. Enable Row Level Security (RLS)
-3. Create security policies
-4. Add performance indexes
+Set up your database schema using one of these methods:
 
-### 3. Install Dependencies
+**Option A: Using Supabase SQL Editor (Recommended)**
+1. Go to your Supabase Dashboard > SQL Editor
+2. Click "New Query"
+3. Copy and paste the contents of `setup-database.sql`
+4. Click "Run" to execute the setup
+
+**Option B: Manual Setup**
+1. Go to your Supabase Dashboard > SQL Editor
+2. Execute the SQL commands from `/assets/supabase.md`:
+   - Create the `notes` table
+   - Enable Row Level Security (RLS)
+   - Create security policies
+   - Add performance indexes
+
+### 4. Authentication Configuration
+
+Configure authentication in your Supabase dashboard:
+
+1. **Enable Email Authentication**
+   - Go to Authentication > Providers
+   - Ensure "Email" is enabled
+
+2. **Configure URL Settings**
+   - Go to Authentication > URL Configuration
+   - Set **Site URL**: `http://localhost:3000` (development) or your production URL
+   - Add **Redirect URLs**:
+     ```
+     http://localhost:3000/**
+     http://localhost:3000/auth/callback
+     https://yourapp.com/**
+     https://yourapp.com/auth/callback
+     ```
+
+### 5. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Start Development Server
+### 6. Start Development Server
 
 ```bash
 npm run dev
@@ -77,11 +124,61 @@ npm run dev
 
 The application will be available at `http://localhost:3000`
 
-### 5. Build for Production
+### 7. Test Your Setup
+
+1. Open the application in your browser
+2. Click "Create New Account" to register
+3. Check your email for the confirmation link
+4. After confirming, you should be able to sign in and create notes
+
+### 8. Build for Production
 
 ```bash
 npm run build
 ```
+
+## Troubleshooting
+
+### Common Issues
+
+**"Invalid API key" Error**
+- Double-check your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`
+- Make sure you're using the **anon public key**, not the service role key
+- Restart your development server after changing environment variables
+
+**"Redirect URL not in allowlist" Error**
+- Add your domain to the Redirect URLs in Supabase Dashboard
+- Include both development (`http://localhost:3000/**`) and production URLs
+- Make sure to include the `/auth/callback` path
+
+**Email Confirmation Not Working**
+- Check that the Site URL is configured correctly in Supabase Dashboard
+- Verify your email provider settings in Authentication > Settings
+- Check the Auth logs in Dashboard > Logs for any errors
+
+**Build Errors**
+- Ensure all dependencies are installed: `npm install`
+- Clear cache: `rm -rf node_modules/.vite` and restart dev server
+- Check TypeScript errors: `npm run lint`
+
+**Database Connection Issues**
+- Verify your project is not paused (free tier pauses after inactivity)
+- Check your database URL and credentials
+- Ensure RLS policies are set up correctly
+
+### Development Tips
+
+- Use the browser's Network tab to debug API calls
+- Check Supabase Dashboard > Logs for server-side errors
+- Enable verbose logging in development by adding `console.log` statements
+- Use the Supabase CLI for advanced database management
+
+### Getting Help
+
+- [Supabase Documentation](https://supabase.com/docs)
+- [Supabase Discord Community](https://discord.supabase.com/)
+- [React Documentation](https://react.dev/)
+- [Vite Documentation](https://vitejs.dev/)
 
 ## Project Structure
 
